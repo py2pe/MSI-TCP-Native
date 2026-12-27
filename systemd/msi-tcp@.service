@@ -1,0 +1,17 @@
+[Unit]
+Description=MSI TCP Native SDR receiver (%i)
+Documentation=https://github.com/py2pe/MSI-TCP-Native
+After=network.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/msi-tcp/%i.conf
+ExecStart=/opt/msi-sdr/bin/msi_tcp_native_v02 $MSI_ARGS
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+# Initial unit runs as root to avoid USB permission problems.
+# Configure a dedicated account and suitable udev rules for production.
+
+[Install]
+WantedBy=multi-user.target
