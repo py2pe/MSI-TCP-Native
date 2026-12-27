@@ -1,0 +1,11 @@
+# Build outputs and local artifacts
+build/
+*.o
+*.so
+*.a
+*.log
+*.pid
+*.swp
+*.bak
+*.zip
+.DS_Store
