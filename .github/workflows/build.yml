@@ -1,0 +1,22 @@
+name: Build on Linux
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake build-essential git pkg-config libusb-1.0-0-dev
+      - name: Build upstream libmirisdr-6 in isolated prefix
+        run: |
+          git clone --depth 1 https://github.com/BertoldVdb/libmirisdr-6.git libmirisdr-source
+          cmake -S libmirisdr-source -B libmirisdr-source/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PWD/runtime" -DCMAKE_INSTALL_LIBDIR=lib -DENABLE_SOAPY=OFF
+          cmake --build libmirisdr-source/build -j 2
+          cmake --install libmirisdr-source/build
+      - name: Build native TCP server
+        run: |
+          gcc -O3 -Wall -Wextra -std=c11 -Iruntime/include src/msi_tcp_native.c -Lruntime/lib -Wl,-rpath,"$PWD/runtime/lib" -lmirisdr -lpthread -lm -o msi_tcp_native_v02
+          ./msi_tcp_native_v02 -h
+          ldd ./msi_tcp_native_v02 | grep libmirisdr
